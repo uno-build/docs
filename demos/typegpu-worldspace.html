@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TypeGPU World Space + React + Uno UI</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@19.3.0",
+          "react/jsx-runtime": "https://esm.sh/react@19.3.0/jsx-runtime?external=react",
+          "react-reconciler": "https://esm.sh/react-reconciler@0.34.0?external=react",
+          "react-reconciler/constants.js": "https://esm.sh/react-reconciler@0.34.0/constants.js",
+          "typegpu": "https://esm.sh/typegpu@0.12.11",
+          "typegpu/": "https://esm.sh/typegpu@0.12.11/",
+          "@typegpu/kit/": "https://esm.sh/*@typegpu/kit@0.1.0/",
+          "@typegpu/color": "https://esm.sh/*@typegpu/color@0.12.2",
+          "wgpu-matrix": "https://esm.sh/wgpu-matrix@3.4.2",
+          "yoga-layout/load": "https://esm.sh/yoga-layout@3.2.1/load",
+          "@uno.build/ui/": "https://esm.sh/*@uno.build/ui@0.7.0/"
+        }
+      }
+    </script>
+    <script src="https://esm.sh/@babel/standalone@7.29.0/babel.min.js?raw"></script>
+    <script type="module">
+      import * as cameras from '@typegpu/kit/cameras'
+      import * as passes from '@typegpu/kit/passes'
+      import * as web from '@typegpu/kit/web'
+      import { mat4 } from 'wgpu-matrix'
+      import ResourcesWebGPU from '@uno.build/ui/ResourcesWebGPU'
+      import UITypeGPU, { createTypeGPUMaterial } from '@uno.build/ui/UITypeGPU'
+      import { registerRootComponent } from '@uno.build/ui/react'
+      import { loadReactComponent } from './components/loaders.js'
+
+      // TypeGPU Kit creates the device and configures the canvas. Uno UI shares both.
+      async function createScene(root, surface) {
+        const { context, format } = surface
+        const resources = await ResourcesWebGPU.create({ canvas: context.canvas, device: root.device, context, format })
+
+        const UI_SIZE = 400
+        const device_pixel_ratio = surface.pixelRatio
+        const { ui, plane } = await UITypeGPU.create({
+          root,
+          resources,
+          device_pixel_ratio,
+          texture_width: Math.round(UI_SIZE * device_pixel_ratio),
+          texture_height: Math.round(UI_SIZE * device_pixel_ratio),
+          world_width: 2,
+          world_height: 2,
+          // The pass below writes straight to the canvas, so the plane keeps the UI colors as they are.
+          createMaterial: ({ texture }) => createTypeGPUMaterial(root, texture, 'srgb'),
+        })
+        ui.setViewport(UI_SIZE, UI_SIZE)
+
+        // TypeGPU Kit
+        const camera = cameras.orbit(root, {
+          size: surface,
+          target: [0, 0, 0],
+          distance: 3,
+          pitch: 0,
+          fov: Math.PI / 3,
+        })
+        ui.setCamera(camera)
+        const scene = passes
+          .create(root, surface, { clear: [0x11 / 255, 0x18 / 255, 0x27 / 255, 1] })
+          .pipe(camera.inject())
+        const drawn = scene.add(plane.drawing)
+        await scene.initAsync()
+
+        // Load the font and image used by components/React.jsx.
+        const font_name = 'ChangaOne'
+        const response_image = await fetch(`assets/${font_name}.png`)
+        const blob = await response_image.blob()
+        const image = await createImageBitmap(blob)
+        const response_data = await fetch(`assets/${font_name}.json`)
+        const data = await response_data.json()
+        resources.registerFont(font_name, { image, data })
+
+        const image_url = 'assets/coin.png'
+        const response = await fetch(image_url)
+        const coin_blob = await response.blob()
+        const coin = await createImageBitmap(coin_blob)
+        resources.registerImage(image_url, { image: coin })
+
+        // Mount the same React component used earlier.
+        const App = await loadReactComponent('components/React.jsx')
+        const react = registerRootComponent(App, { ui })
+        react.mount({ defaultName: 'TypeGPU' })
+
+        return {
+          frame(frame) {
+            camera.goal.distance = 3 / Math.min(surface.width / surface.height, 1)
+            camera.update(frame.dt)
+            plane.setTransform(mat4.rotationY(Math.sin(frame.time / 2) * 0.8))
+
+            // Draw the UI texture first, then the pass that shows it, in the frame's command buffer.
+            ui.draw({ submit: false, command_encoder: root.unwrap(frame.encoder) })
+            scene.record(frame, drawn)
+          },
+          destroy() {
+            react.unmount()
+            drawn.destroy()
+            plane.destroy()
+            ui.destroy()
+            resources.dispose()
+          },
+        }
+      }
+
+      const hosted = web.host(createScene, { canvas: document.querySelector('canvas') })
+      window.addEventListener('pagehide', () => hosted.destroy(), { once: true })
+    </script>
+  </body>
+</html>
