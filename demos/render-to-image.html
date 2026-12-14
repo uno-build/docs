@@ -119,6 +119,7 @@
         canvas.height = Math.max(1, Math.round(height * window.devicePixelRatio))
         ui.setViewport(width, height)
         ui.setDevicePixelRatio(window.devicePixelRatio)
+        ui.update()
       }
       window.addEventListener('resize', onResize)
       onResize()
@@ -138,7 +139,6 @@
         }
         renderer.setRenderTarget(null)
 
-        ui.update()
         ui.draw({ load_op: 'clear' })
 
         requestAnimationFrame(render)

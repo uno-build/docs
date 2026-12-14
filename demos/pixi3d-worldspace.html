@@ -138,7 +138,6 @@
       requestAnimationFrame(function render(time) {
         plane.rotation.y = Math.sin(time / 2000) * 0.8
 
-        ui.update()
         ui.draw()
         renderer.render({ container: stage })
 
