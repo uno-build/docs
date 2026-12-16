@@ -1,6 +1,0 @@
-{
-  "title": "runtime",
-  "root": true,
-  "icon": "Building",
-  "pages": ["index", "architecture", "web-apis", "api", "custom-modules"]
-}
