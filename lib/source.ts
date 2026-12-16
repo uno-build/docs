@@ -17,6 +17,7 @@ const docs = defineDocs({
 // See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader({
   baseUrl: docsRoute,
+  slugs: (file, next) => file.path === '(ui)/index.mdx' ? ['ui'] : next(),
   source: docs.toFumadocsSource(),
   plugins: [lucideIconsPlugin()],
 });

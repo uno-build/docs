@@ -1,8 +1,9 @@
 {
   "pages": [
-    "(ui)",
-    "fonts",
+    "(home)",
     "runtime",
-    "cli"
+    "(ui)",
+    "cli",
+    "fonts"
   ]
 }

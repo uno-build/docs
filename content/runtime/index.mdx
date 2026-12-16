@@ -1,4 +1,40 @@
 ---
-title: runtime
-description: Comming soon...
+title: Introduction
 ---
+
+import styles from './index.module.css'
+
+A native JavaScript runtime for WebGPU games. uno implements core Web APIs to mimic browser behavior, so WebGPU code written for the browser runs natively without changes.
+
+Unlike traditional cross-platform frameworks that rely on native UI components, uno exposes a single, fixed full-screen canvas (CAMetalLayer / SurfaceView) for the entire lifetime of the app.
+
+[uno/ui](../(ui)/index.mdx) is the default UI framework, but it's entirely optional. You can use any UI system that renders through WebGPU.
+
+## Why uno?
+
+- **Native rendering**: No WebViews. No browser. No Electron.
+- **Cross-platform**: Build for iOS, Android, macOS, Windows and Linux.
+- **OTA Updates**: Update your app over the air without requiring users to download a new version.
+- **Lightweight**: A basic WebGPU triangle is 13 MB on iOS.
+- **Familiar APIs**: Use WebGPU, Web Audio, WebSockets or fetch() just like on the web.
+
+## Supported Platforms
+
+| Platform    | Minimum Version                                     | JS Engine | WebGPU Backend     |
+| ----------- | --------------------------------------------------- | --------- | ------------------ |
+| **iOS**     | iOS 16                                              | Hermes    | Dawn (Metal)       |
+| **Android** | Android 9 (API 28)                                  | Hermes    | Dawn (Vulkan)      |
+| **macOS**   | <span className={styles.pending}>Coming soon</span> | Hermes    | Dawn (Metal)       |
+| **Windows** | <span className={styles.pending}>Coming soon</span> | Hermes    | Dawn (Direct3D 12) |
+| **Linux**   | <span className={styles.pending}>Coming soon</span> | Hermes    | Dawn (Vulkan)      |
+| **Web**     | WebGPU-compatible browser                           | Browser   | Browser            |
+
+> Android requires a device with Vulkan 1.1 support.
+
+## Agent Skill
+
+```bash
+npx skills add uno-build/runtime --skill uno-runtime
+```
+
+[View on GitHub ↗](https://github.com/uno-build/runtime)

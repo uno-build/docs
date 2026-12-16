@@ -1,7 +1,6 @@
 {
   "title": "runtime",
-  "description": "Comming soon...",
-  "icon": "Building",
   "root": true,
-  "pages": ["---Introduction---", "index"]
+  "icon": "Building",
+  "pages": ["index", "architecture", "web-apis", "api", "custom-modules"]
 }

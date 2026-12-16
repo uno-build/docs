@@ -4,6 +4,7 @@
 # generated content
 .source
 /content/(ui)/
+/content/runtime/
 
 # test & build
 /coverage
