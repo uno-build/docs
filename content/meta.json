@@ -2,7 +2,7 @@
   "pages": [
     "(home)",
     "runtime",
-    "(ui)",
+    "ui",
     "cli",
     "fonts"
   ]

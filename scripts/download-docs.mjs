@@ -26,7 +26,7 @@ try {
     repo_dir = path.join(temporary_dir, top_dir);
   }
 
-  const sources = { '(ui)': path.join(repo_dir, 'skills/uno-ui') };
+  const sources = { ui: path.join(repo_dir, 'skills/uno-ui') };
   if (runtime_dir) sources.runtime = path.resolve(PROJECT_ROOT, runtime_dir, 'skills/uno-runtime');
 
   for (const [section, dir] of Object.entries(sources)) {

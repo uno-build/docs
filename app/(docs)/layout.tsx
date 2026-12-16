@@ -4,10 +4,10 @@ import { baseOptions } from '@/lib/layout.shared';
 import type { Node } from 'fumadocs-core/page-tree';
 
 const classPages = new Set([
-  '/api/resources-webgpu',
-  '/api/ui',
-  '/api/ui-world-space',
-  '/api/node',
+  '/ui/api/resources-webgpu',
+  '/ui/api/ui',
+  '/ui/api/ui-world-space',
+  '/ui/api/node',
 ]);
 
 function labelClasses(node: Node): Node {
