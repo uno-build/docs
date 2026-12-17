@@ -269,6 +269,12 @@ figure.shiki pre {
   font-size: 1.1em;
   line-height: var(--leading-loose);
 }
+/* A block of commands (```bash command): a $ before each line, which is not selected nor copied. */
+.command-line::before {
+  content: '$ ';
+  opacity: 0.5;
+  user-select: none;
+}
 figure.shiki > div:has(figcaption) {
   background: var(--bg-raised);
   font-family: var(--font-mono);
