@@ -3,8 +3,9 @@
 
 # generated content
 .source
-/content/ui/
 /content/runtime/
+/content/ui/
+/content/cli/
 
 # test & build
 /coverage

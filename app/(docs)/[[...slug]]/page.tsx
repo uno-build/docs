@@ -7,6 +7,7 @@ import {
 } from "fumadocs-ui/layouts/docs/page";
 import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/components/mdx";
+import { DocsFooter } from "@/components/docs-footer";
 import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { getPageImageUrl } from "@/lib/shared";
@@ -19,7 +20,7 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
   const MDX = page.data.body;
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage toc={page.data.toc} full={page.data.full} slots={{ footer: DocsFooter }}>
       <header className="uno-page-header">
         <DocsTitle>{page.data.title}</DocsTitle>
         <DocsDescription className="uno-page-description">
