@@ -11,7 +11,14 @@ export function hasCodeTitle(filePath: string | undefined): boolean {
 }
 
 export function titleNode(title: ReactNode, filePath: string | undefined): ReactNode {
-  return hasCodeTitle(filePath) && typeof title === 'string' ? <code className="code-title">{title}</code> : title;
+  return hasCodeTitle(filePath) && typeof title === 'string' ? (
+    // With a key: the navigation puts the name in a list, next to the icon.
+    <code key="code-title" className="code-title">
+      {title}
+    </code>
+  ) : (
+    title
+  );
 }
 
 export function codeTitlesPlugin(): LoaderPlugin {
