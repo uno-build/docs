@@ -247,7 +247,8 @@ button:disabled,
 .prose li::marker {
   color: var(--text-tertiary);
 }
-.prose :not(pre) > code {
+.prose :not(pre) > code,
+code.code-title {
   padding: 0.1em var(--space-1);
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-xs);

@@ -1,6 +1,0 @@
-{
-  "title": "cli",
-  "icon": "Terminal",
-  "root": true,
-  "pages": ["index"]
-}

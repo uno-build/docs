@@ -11,6 +11,7 @@ import { DocsFooter } from "@/components/docs-footer";
 import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { getPageImageUrl } from "@/lib/shared";
+import { titleNode } from "@/lib/code-titles";
 
 export default async function Page(props: PageProps<"/[[...slug]]">) {
   const params = await props.params;
@@ -22,7 +23,7 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
   return (
     <DocsPage toc={page.data.toc} full={page.data.full} slots={{ footer: DocsFooter }}>
       <header className="uno-page-header">
-        <DocsTitle>{page.data.title}</DocsTitle>
+        <DocsTitle>{titleNode(page.data.title, page.path)}</DocsTitle>
         <DocsDescription className="uno-page-description">
           {page.data.description}
         </DocsDescription>

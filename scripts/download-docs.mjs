@@ -3,10 +3,11 @@ import { cp, mkdtemp, readdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Usage: node scripts/download-docs.mjs [ui ref or checkout] [local runtime checkout]
+// Usage: node scripts/download-docs.mjs [ui ref or checkout] [local runtime checkout] [local cli checkout]
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = process.argv[2] ?? 'main';
 const runtime_dir = process.argv[3];
+const cli_dir = process.argv[4];
 const temporary_dir = await mkdtemp(path.join(PROJECT_ROOT, '.uno-docs-'));
 
 try {
@@ -28,6 +29,7 @@ try {
 
   const sources = { ui: path.join(repo_dir, 'skills/uno-ui') };
   if (runtime_dir) sources.runtime = path.resolve(PROJECT_ROOT, runtime_dir, 'skills/uno-runtime');
+  if (cli_dir) sources.cli = path.resolve(PROJECT_ROOT, cli_dir, 'skills/uno-cli');
 
   for (const [section, dir] of Object.entries(sources)) {
     await cp(dir, path.join(temporary_dir, section), {
