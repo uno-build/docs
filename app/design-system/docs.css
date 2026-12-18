@@ -143,7 +143,7 @@ button:disabled,
 :is(#nd-sidebar, #nd-sidebar-mobile) :is(a[data-active], button[data-state]) {
   min-height: 34px;
   border-radius: var(--radius-sm);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-regular);
 }
 :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'] {
   background: var(--bg-brand-subtle);
@@ -159,6 +159,15 @@ button:disabled,
 }
 :is(#nd-sidebar, #nd-sidebar-mobile) button {
   border-radius: var(--radius-md);
+}
+/* The separators of the sidebar, such as Commands: in bold, pure black or pure white, apart from
+   the regular grey pages under them. */
+:is(#nd-sidebar, #nd-sidebar-mobile) p.inline-flex {
+  color: #000;
+  font-weight: var(--weight-bold);
+}
+.dark :is(#nd-sidebar, #nd-sidebar-mobile) p.inline-flex {
+  color: #fff;
 }
 .uno-class-tag {
   padding: 0 var(--space-1);
