@@ -269,7 +269,18 @@ figure.shiki pre {
   font-size: 1.1em;
   line-height: var(--leading-loose);
 }
-/* A block of commands (```bash command): a $ before each line, which is not selected nor copied. */
+/* A block of commands (```bash command): a terminal, black in both themes, under a Terminal header,
+   with the text in white, the program (the first word of each line) in orange and a $ before each
+   line, which is not selected nor copied. Fumadocs paints each span with --shiki-light or
+   --shiki-dark. The colours are primitives because the terminal is dark in the light theme too. */
+.command-line {
+  --shiki-light: var(--uno-ink-50);
+  --shiki-dark: var(--uno-ink-50);
+}
+.command-line .command-program {
+  --shiki-light: var(--uno-warning-500);
+  --shiki-dark: var(--uno-warning-500);
+}
 .command-line::before {
   content: '$ ';
   opacity: 0.5;
@@ -283,6 +294,21 @@ figure.shiki > div:has(figcaption) {
 figure.shiki .backdrop-blur-lg {
   backdrop-filter: none;
   background: var(--bg-subtle);
+}
+figure.shiki[data-command] {
+  background: #000;
+  border-color: var(--uno-ink-700);
+}
+figure.shiki[data-command] > div:has(figcaption) {
+  background: var(--uno-ink-800);
+  border-color: var(--uno-ink-700);
+  color: var(--uno-ink-200);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+figure.shiki[data-command] > div:has(figcaption) button:hover {
+  background: var(--uno-ink-700);
+  color: var(--uno-ink-50);
 }
 .prose table {
   font-size: var(--text-sm);
