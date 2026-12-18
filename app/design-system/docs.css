@@ -269,22 +269,25 @@ figure.shiki pre {
   font-size: 1.1em;
   line-height: var(--leading-loose);
 }
-/* A block of commands (```bash command): a terminal, black in both themes, under a Terminal header,
-   with the text in white, the program (the first word of each line) in orange and a $ before each
-   line, which is not selected nor copied. Fumadocs paints each span with --shiki-light or
-   --shiki-dark. The colours are primitives because the terminal is dark in the light theme too. */
+/* A block of commands (```bash command): a terminal under a Terminal header, with the program (the
+   first word of each line) in orange and a $ before each line, which is not selected nor copied.
+   Fumadocs paints each span with --shiki-light or --shiki-dark. */
 .command-line {
-  --shiki-light: var(--uno-ink-50);
-  --shiki-dark: var(--uno-ink-50);
+  --shiki-light: var(--terminal-text);
+  --shiki-dark: var(--terminal-text);
 }
 .command-line .command-program {
-  --shiki-light: var(--uno-warning-500);
-  --shiki-dark: var(--uno-warning-500);
+  --shiki-light: var(--terminal-program);
+  --shiki-dark: var(--terminal-program);
 }
 .command-line::before {
   content: '$ ';
   opacity: 0.5;
   user-select: none;
+}
+/* The rest of a command broken with \: under the command, not under the $. */
+.command-continuation::before {
+  content: '  ';
 }
 figure.shiki > div:has(figcaption) {
   background: var(--bg-raised);
@@ -295,20 +298,38 @@ figure.shiki .backdrop-blur-lg {
   backdrop-filter: none;
   background: var(--bg-subtle);
 }
+/* The terminal: very light grey in the light theme, where black is too heavy on a white page, and black
+   in the dark one. */
 figure.shiki[data-command] {
-  background: #000;
-  border-color: var(--uno-ink-700);
+  --terminal-bg: var(--uno-ink-50);
+  --terminal-header: var(--uno-ink-100);
+  --terminal-border: var(--uno-ink-100);
+  --terminal-hover: var(--uno-ink-200);
+  --terminal-caption: var(--uno-ink-500);
+  --terminal-text: var(--uno-ink-900);
+  --terminal-program: var(--uno-warning-700);
+  background: var(--terminal-bg);
+  border-color: var(--terminal-border);
+}
+.dark figure.shiki[data-command] {
+  --terminal-bg: #000;
+  --terminal-header: var(--uno-ink-800);
+  --terminal-border: var(--uno-ink-700);
+  --terminal-hover: var(--uno-ink-700);
+  --terminal-caption: var(--uno-ink-200);
+  --terminal-text: var(--uno-ink-50);
+  --terminal-program: var(--uno-warning-500);
 }
 figure.shiki[data-command] > div:has(figcaption) {
-  background: var(--uno-ink-800);
-  border-color: var(--uno-ink-700);
-  color: var(--uno-ink-200);
+  background: var(--terminal-header);
+  border-color: var(--terminal-border);
+  color: var(--terminal-caption);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
 }
 figure.shiki[data-command] > div:has(figcaption) button:hover {
-  background: var(--uno-ink-700);
-  color: var(--uno-ink-50);
+  background: var(--terminal-hover);
+  color: var(--terminal-text);
 }
 .prose table {
   font-size: var(--text-sm);
