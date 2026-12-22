@@ -3,12 +3,13 @@ import { cp, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Usage: node scripts/download-docs.mjs [ui ref or checkout] [runtime ref or checkout] [cli ref or checkout]
+// Usage: node scripts/download-docs.mjs [ui ref or checkout] [runtime ref or checkout] [cli ref or checkout] [fonts ref or checkout]
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SECTIONS = [
   { name: 'ui', repo: 'uno-build/ui', skill: 'skills/uno-ui', source: process.argv[2] ?? 'main' },
   { name: 'runtime', repo: 'uno-build/runtime', skill: 'skills/uno-runtime', source: process.argv[3] ?? 'main' },
   { name: 'cli', repo: 'uno-build/cli', skill: 'skills/uno-cli', source: process.argv[4] ?? 'main' },
+  { name: 'fonts', repo: 'uno-build/fonts', skill: 'skills/uno-fonts', source: process.argv[5] ?? 'main' },
 ];
 const temporary_dir = await mkdtemp(path.join(PROJECT_ROOT, '.uno-docs-'));
 

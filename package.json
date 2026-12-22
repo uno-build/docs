@@ -2,7 +2,7 @@
   "name": "docs",
   "version": "1.0.0",
   "scripts": {
-    "copy": "npm run download -- ../ui ../runtime ../cli",
+    "copy": "npm run download -- ../ui ../runtime ../cli ../fonts",
     "download": "node scripts/download-docs.mjs",
     "build": "next build",
     "start": "next start",

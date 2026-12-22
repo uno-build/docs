@@ -6,6 +6,7 @@
 /content/runtime/
 /content/ui/
 /content/cli/
+/content/fonts/
 
 # test & build
 /coverage
