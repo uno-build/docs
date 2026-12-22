@@ -5,7 +5,7 @@ import {
   DocsPage,
   DocsTitle,
 } from "fumadocs-ui/layouts/docs/page";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getMDXComponents } from "@/components/mdx";
 import { DocsFooter } from "@/components/docs-footer";
 import type { Metadata } from "next";
@@ -15,6 +15,9 @@ import { titleNode } from "@/lib/code-titles";
 
 export default async function Page(props: PageProps<"/[[...slug]]">) {
   const params = await props.params;
+  if (!params.slug || params.slug.length === 0) {
+    redirect("/cli");
+  }
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
@@ -41,14 +44,15 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
 }
 
 export async function generateStaticParams() {
-  return source.generateParams();
+  return [{ slug: [] }, ...source.generateParams()];
 }
 
 export async function generateMetadata(
   props: PageProps<"/[[...slug]]">,
 ): Promise<Metadata> {
   const params = await props.params;
-  const page = source.getPage(params.slug);
+  const slug = !params.slug || params.slug.length === 0 ? ["cli"] : params.slug;
+  const page = source.getPage(slug);
   if (!page) notFound();
 
   return {

@@ -6,6 +6,7 @@ import { withBasePath } from './base-path.mjs'
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
+      url: '/cli',
       // JSX supported
       title: (
         <span className="uno-docs-brand" aria-label={appName}>
