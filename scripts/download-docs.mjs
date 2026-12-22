@@ -1,35 +1,44 @@
 import { spawnSync } from 'node:child_process';
-import { cp, mkdtemp, readdir, rename, rm } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Usage: node scripts/download-docs.mjs [ui ref or checkout] [local runtime checkout] [local cli checkout]
+// Usage: node scripts/download-docs.mjs [ui ref or checkout] [runtime ref or checkout] [cli ref or checkout]
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const source = process.argv[2] ?? 'main';
-const runtime_dir = process.argv[3];
-const cli_dir = process.argv[4];
+const SECTIONS = [
+  { name: 'ui', repo: 'uno-build/ui', skill: 'skills/uno-ui', source: process.argv[2] ?? 'main' },
+  { name: 'runtime', repo: 'uno-build/runtime', skill: 'skills/uno-runtime', source: process.argv[3] ?? 'main' },
+  { name: 'cli', repo: 'uno-build/cli', skill: 'skills/uno-cli', source: process.argv[4] ?? 'main' },
+];
 const temporary_dir = await mkdtemp(path.join(PROJECT_ROOT, '.uno-docs-'));
 
-try {
-  let repo_dir = path.resolve(PROJECT_ROOT, source);
-
-  if (!source.startsWith('.') && !path.isAbsolute(source)) {
-    const response = await fetch(`https://codeload.github.com/uno-build/ui/tar.gz/${source}`);
-    if (!response.ok) throw new Error(`Cannot download uno-build/ui@${source}: ${response.status}`);
-
-    const tar = spawnSync('tar', ['-xz', '-C', temporary_dir], {
-      input: Buffer.from(await response.arrayBuffer()),
-      stdio: ['pipe', 'inherit', 'inherit'],
-    });
-    if (tar.status !== 0) throw new Error(`Cannot extract uno-build/ui@${source}`);
-
-    const [top_dir] = await readdir(temporary_dir);
-    repo_dir = path.join(temporary_dir, top_dir);
+async function resolveRepoDir(name, repo, source) {
+  if (source.startsWith('.') || path.isAbsolute(source)) {
+    return path.resolve(PROJECT_ROOT, source);
   }
 
-  const sources = { ui: path.join(repo_dir, 'skills/uno-ui') };
-  if (runtime_dir) sources.runtime = path.resolve(PROJECT_ROOT, runtime_dir, 'skills/uno-runtime');
-  if (cli_dir) sources.cli = path.resolve(PROJECT_ROOT, cli_dir, 'skills/uno-cli');
+  const response = await fetch(`https://codeload.github.com/${repo}/tar.gz/${source}`);
+  if (!response.ok) throw new Error(`Cannot download ${repo}@${source}: ${response.status}`);
+
+  const extract_dir = path.join(temporary_dir, `extract-${name}`);
+  await mkdir(extract_dir, { recursive: true });
+
+  const tar = spawnSync('tar', ['-xz', '-C', extract_dir], {
+    input: Buffer.from(await response.arrayBuffer()),
+    stdio: ['pipe', 'inherit', 'inherit'],
+  });
+  if (tar.status !== 0) throw new Error(`Cannot extract ${repo}@${source}`);
+
+  const [top_dir] = await readdir(extract_dir);
+  return path.join(extract_dir, top_dir);
+}
+
+try {
+  const sources = {};
+  for (const { name, repo, skill, source } of SECTIONS) {
+    const repo_dir = await resolveRepoDir(name, repo, source);
+    sources[name] = path.join(repo_dir, skill);
+  }
 
   for (const [section, dir] of Object.entries(sources)) {
     await cp(dir, path.join(temporary_dir, section), {
